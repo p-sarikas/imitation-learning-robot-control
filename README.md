@@ -1,5 +1,7 @@
 # Imitation Learning for Vision-Based Robot Control
 
+<img src="images/imitation_learning.png" alt="Left: what the camera sees. Right: the simplified version the model gets" width="650">
+
 ## Overview
 This project implements an **imitation learning** approach for controlling a mobile robot using **visual input only**.  
 A robot learns a policy that maps **RGB camera observations** to discrete control actions by imitating **human demonstrations**.
