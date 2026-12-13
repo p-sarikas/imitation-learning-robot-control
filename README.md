@@ -1,70 +1,37 @@
 # Imitation Learning for Vision-Based Robot Control
 
+A robot that learns to collect yellow "ducks" in simulated rooms by copying how a human drives it. It uses only its camera image, with no map and no memory. Course project, TU Delft.
+
 <img src="images/imitation_learning.png" alt="Left: what the camera sees. Right: the simplified version the model gets" width="650">
 
-## Overview
-This project implements an **imitation learning** approach for controlling a mobile robot using **visual input only**.  
-A robot learns a policy that maps **RGB camera observations** to discrete control actions by imitating **human demonstrations**.
+## How it works
 
-The task is formulated as a **supervised multi-class classification problem**, where each observation is classified into one of three actions:
-- Turn left
-- Turn right
-- Move forward
+1. **Data:** a human drives the robot, and every camera image is saved with the chosen action: left, right or forward.
+2. **Features:** each image becomes two small 15×20 maps. One shows where it is yellow, the other shows the edges.
+3. **Model:** a Random Forest picks the next action from these maps.
 
-The learned policies are evaluated both **offline** using classification metrics and **online** in a simulator to assess their real-time control performance and generalization to unseen environments.
+## Results
 
----
+- Tested live in the simulator, in a room that was never used for training.
+- A Decision Tree, a Random Forest and a neural network (CNN) were compared. The Random Forest was the most accurate and the least sensitive to its settings.
+- Main weakness: it relies mostly on the yellow color, so it would struggle in a yellow room or with ducks of another color.
 
-## Problem Setup
-- **Input:** RGB image of the robot’s surroundings  
-- **Output:** Discrete action `{0: left, 1: right, 2: forward}`  
-- **Learning paradigm:** Imitation Learning (Learning from Demonstrations)  
-- **Environment:** Simulated robotic environment with multiple rooms  
-- **Evaluation:** Classification metrics + simulation reward and success rate  
+## Run it
 
-The robot must successfully navigate environments and collect objects using only its last visual observation, without memory or planning.
+```bash
+conda env create -f environment.yml
+conda activate RO47002_FA
+jupyter lab RO47002-final-assignment-2025.ipynb
+```
 
----
+Section 5.4 of the notebook is a demo that runs on its own. It loads the trained model (`model.pkl`) and tests it in the test room.
 
-## Key Concepts
-- Imitation Learning
-- Supervised Classification
-- Feature Engineering from Images
-- Model Comparison (Classical ML vs Neural Networks)
-- Policy Evaluation in Simulation
-- Generalization to Unseen Environments
+## Files
 
----
-
-## Feature Engineering
-The raw RGB observations are transformed into compact, environment-invariant representations:
-- Conversion from **RGB to HSV**
-- **Color-based masking** to isolate task-relevant objects
-- **Spatial downsampling (max pooling)** to reduce dimensionality while preserving spatial structure
-
-This approach reduces noise from the environment while retaining information needed for decision making, such as object position and distance.
-
----
-
-## Models Evaluated
-At least two types of models are compared:
-- **Classical machine learning models** (e.g. Decision Trees, Random Forests)
-- **Neural networks** (e.g. Convolutional Neural Networks)
-
-Models are evaluated using:
-- Macro F1-score (primary metric)
-- Confusion matrices
-- Bias–variance considerations
-- Runtime performance during simulation
-
----
-
-## Evaluation in Simulation
-Trained classifiers are wrapped into **policy functions** and deployed in a simulator:
-- Policies are tested over multiple randomized runs
-- Performance is measured using:
-  - Average reward
-  - Success rate
-- A separate environment is kept strictly for **final evaluation** to test generalization
-
----
+| File | What it is |
+|---|---|
+| `RO47002-final-assignment-2025.ipynb` | The whole project, step by step |
+| `model.pkl` | The trained Random Forest |
+| `demonstrations/` | The recorded human drives |
+| `student_data_collection.py` | Records new human drives |
+| `pickup_objects_ro47002.py` | The simulator, from the TU Delft course |
